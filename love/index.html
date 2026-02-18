@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật!</title>
+    <link rel="shortcut icon" href="./icon.png" type="image/x-icon">
+    <link rel="stylesheet" href="main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+    <style>
+        /* Đảm bảo canvas nằm dưới cùng để không chặn tương tác xoay ảnh */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; 
+            pointer-events: none;
+        }
+        body { margin: 0; background-color: #000; overflow: hidden; }
+    </style>
+</head>
+<body>    
+    <div id="drag-container">
+        <div id="spin-container">
+            <img src="./images/r1.png" alt="">
+            <img src="./images/r2.png" alt="">
+            <img src="./images/r3.png" alt="">
+            <img src="./images/r4.png" alt="">
+            <img src="./images/r5.jpg" alt="">
+            <img src="./images/r6.png" alt="">
+            <img src="./images/r7.png" alt="">
+            <img src="./images/r8.png" alt="">
+            <img src="./images/r9.png" alt="">
+            <img src="./images/r10.png" alt="">
+            <p>Keep shining, you beautiful soul.</p>
+        </div>
+        <div id="ground"></div>
+    </div>
+    
+    <div id="music-container"></div>
+
+    <canvas id="canvas"></canvas>
+
+    <audio id="myAudio" autoplay playsinline loop>
+        <source src="music/HBTY.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="main.js"></script>
+
+    <script>
+        window.onload = function() {
+            // Xử lý Audio
+            var audio = document.getElementById("myAudio");
+            audio.play().catch(function(e) {
+                console.log('Chờ tương tác để phát nhạc');
+            });
+
+            // LOGIC PHÁO HOA VÀ TRÁI TIM (Canvas gốc của bạn)
+            const canvas = document.getElementById("canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            function random(min, max) { return Math.random() * (max - min) + min; }
+
+            function Firework(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = random(2, 4);
+                this.color = `hsl(${random(0, 360)}, 100%, 50%)`;
+                this.vx = random(-3, 3);
+                this.vy = random(-3, 3);
+                this.life = 100;
+            }
+
+            Firework.prototype.draw = function () {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            };
+
+            Firework.prototype.update = function () {
+                this.x += this.vx; this.y += this.vy; this.life--;
+            };
+
+            function Heart(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = random(15, 30);
+                this.color = '#ff69b4';
+                this.vy = random(-2, -1);
+                this.opacity = 1;
+            }
+
+            Heart.prototype.draw = function () {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.bezierCurveTo(this.x - this.size / 2, this.y - this.size / 2, this.x - this.size, this.y + this.size / 3, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x + this.size, this.y + this.size / 3, this.x + this.size / 2, this.y - this.size / 2, this.x, this.y);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            };
+
+            Heart.prototype.update = function () {
+                this.y += this.vy; this.opacity -= 0.008;
+            };
+
+            let fireworks = [];
+            let hearts = [];
+
+            function animate() {
+                // Tạo hiệu ứng bóng mờ cho pháo hoa (màu đen nhạt)
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                if (Math.random() < 0.1) {
+                    fireworks.push(new Firework(random(0, canvas.width), random(0, canvas.height)));
+                }
+                if (Math.random() < 0.05) {
+                    hearts.push(new Heart(random(0, canvas.width), canvas.height));
+                }
+
+                fireworks.forEach((fw, i) => {
+                    fw.draw(); fw.update();
+                    if (fw.life <= 0) fireworks.splice(i, 1);
+                });
+
+                hearts.forEach((h, i) => {
+                    h.draw(); h.update();
+                    if (h.opacity <= 0) hearts.splice(i, 1);
+                });
+
+                requestAnimationFrame(animate);
+            }
+            animate();
+            
+            // Xử lý khi resize màn hình
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        };
+    </script>
+</body>
+</html>
